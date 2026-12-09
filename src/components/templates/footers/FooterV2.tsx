@@ -126,7 +126,6 @@ export default function FooterV2() {
     ? settings.footerNavigation
     : [
       { label: 'Shop All', href: '/shop' },
-      ...(isResellerStore ? [] : [{ label: 'Become Reseller', href: '/reseller-program' }]),
       { label: 'New Arrivals', href: '/shop?filter=new' },
       { label: 'Order Tracking', href: '/track-order' },
       { label: 'Contact Support', href: '/contact' }
