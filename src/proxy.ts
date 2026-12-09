@@ -10,7 +10,7 @@ const ROOT_DOMAIN = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.NEXT_PUBLIC_APP_URL ||
   process.env.NEXTAUTH_URL ||
-  'janopriyo.com'
+  'fashionvaly.com'
 )
   .replace(/^https?:\/\//i, '')
   .replace(/^www\./i, '')

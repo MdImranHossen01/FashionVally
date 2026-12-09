@@ -52,7 +52,7 @@ export async function provisionResellerDomain(params: {
   subdomain: string;
   customDomain?: string;
 }): Promise<DomainProvisionResult> {
-  const rootDomain = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'janopriyo.com').trim().toLowerCase();
+  const rootDomain = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'fashionvaly.com').trim().toLowerCase();
   const cleanSub = params.subdomain.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
   const fullSubdomain = `${cleanSub}.${rootDomain}`;
 

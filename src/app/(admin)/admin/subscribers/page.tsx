@@ -107,6 +107,7 @@ export default function SubscribersPage() {
     if (process.env.NEXT_PUBLIC_STORE_NAME) return process.env.NEXT_PUBLIC_STORE_NAME;
     if (typeof window !== 'undefined') {
       const host = window.location.hostname.replace(/^www\./, '').toLowerCase();
+      if (host.includes('fashionval')) return 'Fashionvaly';
       if (host.includes('dhakafairprice')) return 'Dhaka Fair Price';
       if (host.includes('janopriyo')) return 'Janopriyo';
       if (host.includes('swapnobaz')) return 'Swapnobaz';

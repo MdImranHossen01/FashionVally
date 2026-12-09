@@ -1,5 +1,5 @@
 {
-  "name": "Swapnobaz",
+  "name": "fashionvaly",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,7 +7,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "worker": "npx ts-node --project tsconfig.json src/scripts/worker.ts"
+    "worker": "npx ts-node --project tsconfig.json src/scripts/worker.ts",
+    "new-client": "node scripts/create-client.js"
   },
   "overrides": {
     "nodemailer": "$nodemailer"
