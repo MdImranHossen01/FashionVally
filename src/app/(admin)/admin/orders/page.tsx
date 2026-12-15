@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Pagination } from '@/components/ui/pagination';
 import {
@@ -47,7 +48,7 @@ const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
     height="1em"
     {...props}
   >
-    <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984a9.96 9.96 0 001.37 5.054L2 22l5.132-1.347a9.937 9.937 0 004.877 1.28h.005c5.505 0 9.989-4.478 9.99-9.985A9.992 9.992 0 0012.012 2zm5.836 14.199c-.32.899-1.576 1.706-2.185 1.761-.559.05-1.286.074-2.074-.176a9.839 9.839 0 01-4.705-3.023 9.388 9.388 0 01-1.926-3.412 5.097 5.097 0 01-.137-2.138c.112-.601.442-1.01.691-1.272.249-.262.502-.328.67-.328.167 0 .335.006.475.014.148.009.347-.058.544.417.202.489.691 1.684.75 1.805.059.12.098.262.019.41-.079.158-.12.262-.24.399-.118.136-.251.306-.358.411-.118.114-.242.238-.104.475.138.238.614 1.01.32.957.382.341.703.56.963.666.26.106.41.088.56-.079.15-.167.643-.75.814-.999.171-.249.34-.208.573-.122.233.086 1.48.697 1.737.825.257.128.428.192.488.295.06.103.06.596-.26 1.495z"/>
+    <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984a9.96 9.96 0 001.37 5.054L2 22l5.132-1.347a9.937 9.937 0 004.877 1.28h.005c5.505 0 9.989-4.478 9.99-9.985A9.992 9.992 0 0012.012 2zm5.836 14.199c-.32.899-1.576 1.706-2.185 1.761-.559.05-1.286.074-2.074-.176a9.839 9.839 0 01-4.705-3.023 9.388 9.388 0 01-1.926-3.412 5.097 5.097 0 01-.137-2.138c.112-.601.442-1.01.691-1.272.249-.262.502-.328.67-.328.167 0 .335.006.475.014.148.009.347-.058.544.417.202.489.691 1.684.75 1.805.059.12.098.262.019.41-.079.158-.12.262-.24.399-.118.136-.251.306-.358.411-.118.114-.242.238-.104.475.138.238.614 1.01.32.957.382.341.703.56.963.666.26.106.41.088.56-.079.15-.167.643-.75.814-.999.171-.249.34-.208.573-.122.233.086 1.48.697 1.737.825.257.128.428.192.488.295.06.103.06.596-.26 1.495z" />
   </svg>
 );
 import {
@@ -58,7 +59,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   DropdownMenuGroup,
-} from"@/components/ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu";
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import Swal from 'sweetalert2';
@@ -92,7 +93,7 @@ function FraudCheckBadge({ phone }: { phone?: string }) {
           });
           fraudPendingRequests[phone] = promise;
         }
-        
+
         const json = await promise;
         if (json?.status === 'success' && json?.data?.summary) {
           const summary = json.data.summary;
@@ -168,7 +169,7 @@ function OrdersContent() {
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isManualOrderOpen, setIsManualOrderOpen] = useState(false);
- 
+
   // Selection state
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkActionLoading, setBulkActionLoading] = useState(false);
@@ -177,7 +178,7 @@ function OrdersContent() {
   const isPathaoConfigured = Boolean(settings?.courierConfig?.pathao?.clientId && settings?.courierConfig?.pathao?.clientSecret);
   const isRedxConfigured = Boolean(settings?.courierConfig?.redx?.apiKey);
   const [isSyncingCouriers, setIsSyncingCouriers] = useState(false);
- 
+
   // Debounce search term
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -186,7 +187,7 @@ function OrdersContent() {
     }, 500);
     return () => clearTimeout(handler);
   }, [searchTerm]);
- 
+
   // Sync state to URL search parameters when filters change
   useEffect(() => {
     const params = new URLSearchParams();
@@ -540,7 +541,7 @@ function OrdersContent() {
   const deleteOrder = async (id: string) => {
     const result = await Swal.fire({
       title: 'Are you sure?',
-      text:"This order will be permanently deleted from the database!",
+      text: "This order will be permanently deleted from the database!",
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#00D1B2',
@@ -742,7 +743,7 @@ function OrdersContent() {
   const handleCancelOrder = async (orderId: string) => {
     const result = await Swal.fire({
       title: 'Cancel Order?',
-      text:"Are you sure you want to cancel this order?",
+      text: "Are you sure you want to cancel this order?",
       icon: 'question',
       showCancelButton: true,
       confirmButtonColor: '#d33',
@@ -808,7 +809,7 @@ function OrdersContent() {
             <Plus className="mr-2 h-4 w-4" /> Manual Order
           </Button>
           <Button onClick={exportToCSV} variant="outline" className="font-bold shrink-0">
-          <Download className="mr-2 h-4 w-4" /> Export
+            <Download className="mr-2 h-4 w-4" /> Export
           </Button>
         </div>
       </div>
@@ -830,11 +831,11 @@ function OrdersContent() {
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="h-10 w-full justify-between px-3 font-normal">
                 <span className="truncate">
-                  {resellerFilter === 'all' 
-                    ? 'All' 
+                  {resellerFilter === 'all'
+                    ? 'All'
                     : resellerFilter === 'main'
-                    ? 'Main Shop'
-                    : resellers.find(r => r._id === resellerFilter)?.storeName || 'Unknown Reseller'}
+                      ? 'Main Shop'
+                      : resellers.find(r => r._id === resellerFilter)?.storeName || 'Unknown Reseller'}
                 </span>
                 <ChevronDown className="ml-2 h-4 w-4 opacity-50" />
               </Button>
@@ -846,7 +847,7 @@ function OrdersContent() {
                     setResellerFilter('all');
                     setCurrentPage(1);
                   }}
-                  className={resellerFilter === 'all' ?"bg-accent font-bold" :""}
+                  className={resellerFilter === 'all' ? "bg-accent font-bold" : ""}
                 >
                   All
                 </DropdownMenuItem>
@@ -855,7 +856,7 @@ function OrdersContent() {
                     setResellerFilter('main');
                     setCurrentPage(1);
                   }}
-                  className={resellerFilter === 'main' ?"bg-accent font-bold" :""}
+                  className={resellerFilter === 'main' ? "bg-accent font-bold" : ""}
                 >
                   Main Shop
                 </DropdownMenuItem>
@@ -866,7 +867,7 @@ function OrdersContent() {
                       setResellerFilter(r._id);
                       setCurrentPage(1);
                     }}
-                    className={resellerFilter === r._id ?"bg-accent font-bold" :""}
+                    className={resellerFilter === r._id ? "bg-accent font-bold" : ""}
                   >
                     {r.storeName}
                   </DropdownMenuItem>
@@ -882,10 +883,10 @@ function OrdersContent() {
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="h-10 w-full justify-between px-3 font-normal text-xs">
                 <span className="truncate">
-                  {commissionFilter === 'All' ? 'All Commission' : 
-                   commissionFilter === 'cleared' ? 'Commission: Paid' :
-                   commissionFilter === 'pending' ? 'Commission: Pending' : 
-                   'Commission: Cancelled'}
+                  {commissionFilter === 'All' ? 'All Commission' :
+                    commissionFilter === 'cleared' ? 'Commission: Paid' :
+                      commissionFilter === 'pending' ? 'Commission: Pending' :
+                        'Commission: Cancelled'}
                 </span>
                 <ChevronDown className="ml-1.5 h-3.5 w-3.5 opacity-50 shrink-0" />
               </Button>
@@ -916,10 +917,10 @@ function OrdersContent() {
               <Button variant="outline" className="h-10 w-full justify-between px-3 font-normal text-xs">
                 <span className="truncate">
                   {filterLastContacted === 'all' ? 'Any last contact' :
-                   filterLastContacted === '7' ? 'Not contacted > 7d' :
-                   filterLastContacted === '30' ? 'Not contacted > 30d' :
-                   filterLastContacted === '90' ? 'Not contacted > 90d' :
-                   'Never contacted'}
+                    filterLastContacted === '7' ? 'Not contacted > 7d' :
+                      filterLastContacted === '30' ? 'Not contacted > 30d' :
+                        filterLastContacted === '90' ? 'Not contacted > 90d' :
+                          'Never contacted'}
                 </span>
                 <ChevronDown className="ml-1.5 h-3.5 w-3.5 opacity-50 shrink-0" />
               </Button>
@@ -976,7 +977,7 @@ function OrdersContent() {
                       setStatusFilter(status.value);
                       setCurrentPage(1);
                     }}
-                    className={statusFilter === status.value ?"bg-accent font-bold" :""}
+                    className={statusFilter === status.value ? "bg-accent font-bold" : ""}
                   >
                     <div className="flex items-center justify-between w-full text-xs">
                       <span>{status.label}</span>
@@ -1053,19 +1054,17 @@ function OrdersContent() {
                 setStatusFilter(status.value);
                 setCurrentPage(1);
               }}
-              className={`w-full py-2 text-xs font-semibold rounded-md transition-all duration-200 text-center truncate flex items-center justify-center gap-1.5 ${
-                isActive
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'bg-background hover:bg-muted text-muted-foreground border border-input'
-              }`}
+              className={`w-full py-2 text-xs font-semibold rounded-md transition-all duration-200 text-center truncate flex items-center justify-center gap-1.5 ${isActive
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'bg-background hover:bg-muted text-muted-foreground border border-input'
+                }`}
               title={`${status.label} (${status.count ?? 0})`}
             >
               <span>{status.label}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                isActive 
-                  ? 'bg-white/20 text-white' 
-                  : 'bg-muted text-muted-foreground border'
-              }`}>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${isActive
+                ? 'bg-white/20 text-white'
+                : 'bg-muted text-muted-foreground border'
+                }`}>
                 {status.count ?? 0}
               </span>
             </button>
@@ -1195,7 +1194,7 @@ function OrdersContent() {
                 </TableRow>
               ) : (
                 filteredOrders.map((order) => (
-                  <TableRow key={order._id} className={selectedIds.includes(order._id) ?"bg-muted/50" :""}>
+                  <TableRow key={order._id} className={selectedIds.includes(order._id) ? "bg-muted/50" : ""}>
                     <TableCell>
                       <Checkbox
                         checked={selectedIds.includes(order._id)}
@@ -1225,11 +1224,11 @@ function OrdersContent() {
                             </Badge>
                           )}
                         </div>
-                        
+
                         <div className="flex flex-col text-xs text-slate-700 dark:text-zinc-300 mt-1 space-y-1">
                           <span className="font-bold text-sm text-slate-900 dark:text-white break-words block leading-snug">{order.shippingAddress?.fullName || order.user?.name || 'Guest User'}</span>
                           <div className="flex items-center gap-1.5">
-                            <span 
+                            <span
                               onClick={() => order.shippingAddress?.phone && setSearchTerm(order.shippingAddress.phone)}
                               className="text-foreground hover:text-primary cursor-pointer hover:underline font-semibold text-xs"
                             >
@@ -1237,7 +1236,7 @@ function OrdersContent() {
                             </span>
                             {order.shippingAddress?.phone && (
                               <>
-                                <a 
+                                <a
                                   href={`https://wa.me/${order.shippingAddress.phone.replace(/[^0-9]/g, '').startsWith('88') ? order.shippingAddress.phone.replace(/[^0-9]/g, '') : '88' + (order.shippingAddress.phone.replace(/[^0-9]/g, '').startsWith('0') ? order.shippingAddress.phone.replace(/[^0-9]/g, '').slice(1) : order.shippingAddress.phone.replace(/[^0-9]/g, ''))}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
@@ -1274,7 +1273,7 @@ function OrdersContent() {
                     </TableCell>
                     <TableCell className="min-w-[260px] max-w-[380px] whitespace-normal">
                       <div className="flex flex-col gap-1.5 w-full">
-                        <div className="flex flex-col gap-1 w-full">
+                        <div className="divide-y divide-border/50 w-full">
                           {order.items?.map((item: any, idx: number) => {
                             const uploader = item.uploadedBy || item.product?.uploadedBy;
                             const uploaderName = typeof uploader === 'object' && uploader?.storeName ? uploader.storeName : null;
@@ -1283,29 +1282,49 @@ function OrdersContent() {
                             const itemHref = productSlugOrId
                               ? `/product/${encodeURIComponent(String(productSlugOrId))}`
                               : `/shop?search=${encodeURIComponent(item.name || '')}`;
+                            const variantText = [item.color, item.size].filter(Boolean).join(' / ');
+                            const itemImage = item.image || productObj?.images?.[0] || '';
                             return (
                               <Link
                                 key={idx}
                                 href={itemHref}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="group inline-block w-full"
+                                className={`group flex items-start gap-2.5 w-full ${idx > 0 ? 'pt-2 mt-2' : ''}`}
                                 title={`View product: ${item.name}`}
                               >
-                                <Badge variant="outline" className="text-xs px-2 py-1 font-medium whitespace-normal break-words inline-block text-left h-auto leading-snug w-full cursor-pointer hover:border-primary/60 hover:bg-primary/5 transition-colors">
-                                  <span className="font-semibold text-primary mr-1">{item.quantity}×</span>
-                                  <span className="group-hover:text-primary group-hover:underline transition-colors">{item.name}</span>
-                                  {(item.color || item.size) && (
-                                    <span className="text-muted-foreground ml-1 font-normal">
-                                      ({[item.color, item.size].filter(Boolean).join('/')})
+                                <div className="h-12 w-12 rounded-md border border-border bg-muted/40 overflow-hidden shrink-0 flex items-center justify-center">
+                                  {itemImage ? (
+                                      <Image
+                                      src={itemImage}
+                                      alt={item.name || 'Product'}
+                                      width={48}
+                                      height={48}
+                                      unoptimized
+                                      className="h-full w-full object-cover"
+                                    />
+                                  ) : (
+                                    <Package className="h-5 w-5 text-muted-foreground" />
+                                  )}
+                                </div>
+                                <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+                                  <span className="text-xs font-semibold text-foreground leading-snug line-clamp-2 group-hover:text-primary group-hover:underline transition-colors">
+                                    {item.name}
+                                  </span>
+                                  {variantText && (
+                                    <span className="text-[11px] text-muted-foreground leading-tight">
+                                      {variantText}
                                     </span>
                                   )}
+                                  <span className="text-[11px] font-semibold text-foreground/80 leading-tight">
+                                    QTY : {item.quantity}
+                                  </span>
                                   {uploaderName && (
-                                    <span className="ml-1.5 text-[10px] bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 px-1.5 py-0.2 rounded font-bold border border-purple-200 dark:border-purple-800">
+                                    <span className="inline-block w-fit mt-0.5 text-[10px] bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 px-1.5 py-0.2 rounded font-bold border border-purple-200 dark:border-purple-800">
                                       🏷️ Source: {uploaderName}
                                     </span>
                                   )}
-                                </Badge>
+                                </div>
                               </Link>
                             );
                           })}
@@ -1314,10 +1333,10 @@ function OrdersContent() {
                         {(order.resellerId || order.storefrontResellerId) ? (
                           <div className="mt-1 flex flex-wrap items-center gap-1.5">
                             {(() => {
-                              const resObj = (typeof order.resellerId === 'object' && order.resellerId?.storeName) 
-                                ? order.resellerId 
-                                : (typeof order.storefrontResellerId === 'object' && order.storefrontResellerId?.storeName) 
-                                  ? order.storefrontResellerId 
+                              const resObj = (typeof order.resellerId === 'object' && order.resellerId?.storeName)
+                                ? order.resellerId
+                                : (typeof order.storefrontResellerId === 'object' && order.storefrontResellerId?.storeName)
+                                  ? order.storefrontResellerId
                                   : null;
                               const storeName = resObj?.storeName || (typeof order.resellerId === 'string' ? 'Reseller Store' : 'Reseller Store');
                               const domain = resObj?.customDomain || resObj?.subdomain;
@@ -1403,10 +1422,10 @@ function OrdersContent() {
                       <div className="flex items-center justify-end gap-1.5">
                         {order.paymentMethod === 'Manual' && order.paymentStatus === 'Pending' && order.status !== 'Cancelled' && (
                           <div className="flex items-center gap-1">
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/30" 
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
                               title="Approve Manual Payment"
                               onClick={() => {
                                 Swal.fire({
@@ -1425,10 +1444,10 @@ function OrdersContent() {
                             >
                               <CheckCircle className="h-4 w-4" />
                             </Button>
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="h-8 w-8 text-destructive hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30" 
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-destructive hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30"
                               title="Cancel Order"
                               onClick={() => handleCancelOrder(order._id)}
                             >
@@ -1507,9 +1526,8 @@ function OrdersContent() {
               return (
                 <div
                   key={order._id}
-                  className={`bg-card border border-border/90 rounded-xl p-3 text-xs space-y-2 shadow-xs transition-colors ${
-                    selectedIds.includes(order._id) ?"border-primary bg-primary/5" :""
-                  }`}
+                  className={`bg-card border border-border/90 rounded-xl p-3 text-xs space-y-2 shadow-xs transition-colors ${selectedIds.includes(order._id) ? "border-primary bg-primary/5" : ""
+                    }`}
                 >
                   {/* Card Header */}
                   <div className="flex items-center justify-between gap-2 border-b pb-2">
@@ -1557,8 +1575,13 @@ function OrdersContent() {
                       <div className="flex items-center justify-between text-[11px]">
                         <div className="flex items-center gap-2">
                           <a
-                            href={`tel:${phone}`}
+                            href={`tel:${String(phone).replace(/[^0-9+]/g, '')}`}
+                            onClick={() => {
+                              navigator.clipboard?.writeText(phone).catch(() => { });
+                              toast.success('Phone number copied!');
+                            }}
                             className="text-primary font-medium hover:underline flex items-center gap-1"
+                            title="Call & Copy Phone Number"
                           >
                             {phone}
                           </a>
@@ -1567,9 +1590,21 @@ function OrdersContent() {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-green-600 p-0.5"
+                            title="Chat on WhatsApp"
                           >
                             <WhatsAppIcon className="h-3.5 w-3.5" />
                           </a>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(phone).catch(() => { });
+                              toast.success('Phone number copied!');
+                            }}
+                            className="text-muted-foreground hover:text-foreground p-0.5"
+                            title="Copy Phone Number"
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                          </button>
                         </div>
                         <span className="text-[10px] text-muted-foreground">
                           {order.createdAt ? format(new Date(order.createdAt), 'dd MMM, p') : ''}
@@ -1578,8 +1613,8 @@ function OrdersContent() {
                     )}
                   </div>
 
-                  {/* Items List */}
-                  <div className="flex flex-col gap-1 pt-1 border-t border-dashed">
+                  {/* Smart Items Box */}
+                  <div className="rounded-lg bg-muted/30 border border-border/60 p-2 divide-y divide-border/50">
                     {order.items?.map((item: any, idx: number) => {
                       const uploader = item.uploadedBy || item.product?.uploadedBy;
                       const uploaderName = typeof uploader === 'object' && uploader?.storeName ? uploader.storeName : null;
@@ -1588,33 +1623,102 @@ function OrdersContent() {
                       const itemHref = productSlugOrId
                         ? `/product/${encodeURIComponent(String(productSlugOrId))}`
                         : `/shop?search=${encodeURIComponent(item.name || '')}`;
+                      const variantText = [item.color, item.size].filter(Boolean).join(' / ');
+                      const itemImage = item.image || productObj?.images?.[0] || '';
                       return (
                         <Link
                           key={idx}
                           href={itemHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group inline-block w-full"
+                          className={`group flex items-start gap-2.5 w-full ${idx > 0 ? 'pt-2 mt-2' : ''}`}
                           title={`View product: ${item.name}`}
                         >
-                          <Badge variant="outline" className="text-[11px] px-2 py-0.5 font-normal whitespace-normal break-words inline-block text-left h-auto leading-tight w-full cursor-pointer hover:border-primary/60 hover:bg-primary/5 transition-colors">
-                            <span className="font-semibold text-primary mr-1">{item.quantity}×</span>
-                            <span className="group-hover:text-primary group-hover:underline transition-colors">{item.name}</span>
-                            {(item.color || item.size) && (
-                              <span className="text-muted-foreground ml-1">
-                                ({[item.color, item.size].filter(Boolean).join('/')})
+                          <div className="h-12 w-12 rounded-md border border-border bg-background overflow-hidden shrink-0 flex items-center justify-center">
+                            {itemImage ? (
+                                <Image
+                                src={itemImage}
+                                alt={item.name || 'Product'}
+                                width={48}
+                                height={48}
+                                unoptimized
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <Package className="h-5 w-5 text-muted-foreground" />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+                            <span className="text-xs font-semibold text-foreground leading-snug line-clamp-2 group-hover:text-primary group-hover:underline transition-colors">
+                              {item.name}
+                            </span>
+                            {variantText && (
+                              <span className="text-[11px] text-muted-foreground leading-tight">
+                                {variantText}
                               </span>
                             )}
+                            <div className="flex items-center justify-between gap-2 pt-0.5">
+                              <span className="text-[11px] font-semibold text-foreground/80 leading-tight">
+                                QTY : {item.quantity}
+                              </span>
+                              {item.price != null && (
+                                <span className="text-[11px] font-bold text-muted-foreground">
+                                  ৳{Math.round(Number(item.price) * Number(item.quantity || 1)).toLocaleString()}
+                                </span>
+                              )}
+                            </div>
                             {uploaderName && (
-                              <span className="ml-1 text-[9px] bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 px-1 py-0.2 rounded font-bold">
+                              <span className="inline-block w-fit mt-0.5 text-[9px] bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 px-1 py-0.2 rounded font-bold">
                                 🏷️ {uploaderName}
                               </span>
                             )}
-                          </Badge>
+                          </div>
                         </Link>
                       );
                     })}
                   </div>
+
+                  {/* Price Summary */}
+                  {(() => {
+                    const subtotal = (order.items || []).reduce(
+                      (sum: number, item: any) =>
+                        sum + (Number(item.price) || 0) * (Number(item.quantity) || 1),
+                      0
+                    );
+                    const deliveryCharge = Number(order.deliveryCharge) || 0;
+                    const totalAmount = Number(order.totalAmount) || 0;
+                    const explicitDiscount =
+                      (Number(order.couponDiscountAmount) || 0) +
+                      (Number(order.walletAmountUsed) || 0) +
+                      (Number(order.comboDiscountAmount) || 0);
+                    const totalDiscount = Math.max(
+                      0,
+                      explicitDiscount,
+                      Math.round(subtotal + deliveryCharge - totalAmount)
+                    );
+                    return (
+                      <div className="rounded-lg bg-muted/20 border border-border/50 px-2.5 py-2 space-y-1 text-[11px]">
+                        <div className="flex items-center justify-between text-muted-foreground">
+                          <span>Total Price</span>
+                          <span className="font-medium text-foreground">৳{Math.round(subtotal).toLocaleString()}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-muted-foreground">
+                          <span>Total Discount</span>
+                          <span className={totalDiscount > 0 ? 'font-medium text-primary' : 'text-muted-foreground'}>
+                            {totalDiscount > 0 ? `-৳${Math.round(totalDiscount).toLocaleString()}` : '৳0'}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-muted-foreground">
+                          <span>Delivery Charge</span>
+                          <span className="font-medium text-foreground">৳{Math.round(deliveryCharge).toLocaleString()}</span>
+                        </div>
+                        <div className="flex items-center justify-between border-t border-border/60 pt-1 text-xs font-bold text-foreground">
+                          <span>Total</span>
+                          <span>৳{Math.round(totalAmount).toLocaleString()}</span>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {order.customerNote && (
                     <div className="text-[10px] bg-sky-50 dark:bg-sky-950/20 text-sky-800 dark:text-sky-300 px-1.5 py-0.5 rounded border border-sky-200/50 font-medium whitespace-pre-line">
@@ -1624,10 +1728,10 @@ function OrdersContent() {
                   {(order.resellerId || order.storefrontResellerId) ? (
                     <div className="flex items-center justify-between gap-1 text-[11px] bg-indigo-50 dark:bg-indigo-950/30 px-2.5 py-1.5 rounded-md border border-indigo-200/60 dark:border-indigo-800">
                       {(() => {
-                        const resObj = (typeof order.resellerId === 'object' && order.resellerId?.storeName) 
-                          ? order.resellerId 
-                          : (typeof order.storefrontResellerId === 'object' && order.storefrontResellerId?.storeName) 
-                            ? order.storefrontResellerId 
+                        const resObj = (typeof order.resellerId === 'object' && order.resellerId?.storeName)
+                          ? order.resellerId
+                          : (typeof order.storefrontResellerId === 'object' && order.storefrontResellerId?.storeName)
+                            ? order.storefrontResellerId
                             : null;
                         const storeName = resObj?.storeName || (typeof order.resellerId === 'string' ? 'Reseller Store' : 'Reseller Store');
                         const domain = resObj?.customDomain || resObj?.subdomain;
@@ -1680,11 +1784,10 @@ function OrdersContent() {
                     <div className="flex items-center gap-1">
                       <Badge
                         variant="outline"
-                        className={`text-[10px] px-1.5 py-0.2 ${
-                          order.paymentStatus === 'Paid'
-                            ? 'bg-green-100 text-green-700 border-none font-bold'
-                            : 'bg-yellow-100 text-yellow-700 border-none font-bold'
-                        }`}
+                        className={`text-[10px] px-1.5 py-0.2 ${order.paymentStatus === 'Paid'
+                          ? 'bg-green-100 text-green-700 border-none font-bold'
+                          : 'bg-yellow-100 text-yellow-700 border-none font-bold'
+                          }`}
                       >
                         {order.paymentStatus}
                       </Badge>
