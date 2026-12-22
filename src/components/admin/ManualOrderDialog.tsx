@@ -48,7 +48,15 @@ const DEFAULT_STATUSES: StatusOption[] = [
 ];
 
 function generateGuestEmail(phone: string) {
-  const domain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || process.env.NEXT_PUBLIC_GUEST_EMAIL_DOMAIN || 'guest.com';
+  const rawRoot = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || '')
+    .replace(/^https?:\/\//i, '')
+    .replace(/^www\./i, '')
+    .split('/')[0]
+    .trim();
+  const domain = (
+    process.env.NEXT_PUBLIC_GUEST_EMAIL_DOMAIN ||
+    (rawRoot ? `guest.${rawRoot}` : 'guest.local')
+  ).trim();
   return `${phone || Date.now()}@${domain}`;
 }
 

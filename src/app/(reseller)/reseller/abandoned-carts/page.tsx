@@ -244,7 +244,9 @@ function ResellerAbandonedCartsContent() {
           customer: {
             name: manualCustomer.fullName.trim(),
             phone: cleanedPhone || manualCustomer.phone,
-            email: manualCustomer.email?.trim() || `${cleanedPhone || Date.now()}@guest.com`,
+            email:
+              manualCustomer.email?.trim() ||
+              `${cleanedPhone || Date.now()}@${process.env.NEXT_PUBLIC_GUEST_EMAIL_DOMAIN || 'guest.local'}`,
             address: {
               street: manualCustomer.street.trim(),
               city: manualCustomer.city.trim() || 'Dhaka',

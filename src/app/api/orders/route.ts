@@ -149,6 +149,16 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const rawRootDomain = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || '')
+      .replace(/^https?:\/\//i, '')
+      .replace(/^www\./i, '')
+      .split('/')[0]
+      .trim();
+    const guestDomain = (
+      process.env.NEXT_PUBLIC_GUEST_EMAIL_DOMAIN ||
+      (rawRootDomain ? `guest.${rawRootDomain}` : 'guest.local')
+    ).trim();
+
     if (!user) {
       // Guest Checkout: Find or Create User by Phone or Email
       user = await User.findOne({
@@ -156,8 +166,9 @@ export async function POST(req: NextRequest) {
         $or: [
           ...(normalizedPhone ? [{ phone: normalizedPhone }] : []),
           ...(normalizedEmail ? [{ email: normalizedEmail }] : []),
+          ...(normalizedPhone ? [{ email: `${normalizedPhone}@${guestDomain}` }] : []),
           ...(normalizedPhone ? [{ email: `${normalizedPhone}@store.com` }] : []),
-          ...(normalizedPhone ? [{ email: `${normalizedPhone}@${process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'guest.com'}` }] : [])
+          ...(normalizedPhone ? [{ email: `${normalizedPhone}@guest.com` }] : []),
         ]
       }).session(session);
 
@@ -184,7 +195,7 @@ export async function POST(req: NextRequest) {
         }
       } else {
         // Create a new passwordless user for this guest order
-        const userEmail = normalizedEmail || `${normalizedPhone}@store.com`;
+        const userEmail = normalizedEmail || `${normalizedPhone}@${guestDomain}`;
         const [newUser] = await User.create([{
           name: shippingAddress.fullName,
           email: userEmail,
@@ -943,9 +954,15 @@ export async function POST(req: NextRequest) {
         { isMotherOrder: true }
       ).catch(err => console.error('[WebPush Alert Error]', err));
 
-      // Send Order Confirmation Email to Customer (if valid email provided)
-      const customerEmail = shippingAddress.email;
-      if (customerEmail && !customerEmail.endsWith('@store.com')) {
+      // Send Order Confirmation Email to Customer (if valid non-guest email provided)
+      const customerEmail = shippingAddress.email?.trim().toLowerCase();
+      const isGuestPlaceholder =
+        !customerEmail ||
+        customerEmail.endsWith(`@${guestDomain}`) ||
+        customerEmail.endsWith('@store.com') ||
+        customerEmail.endsWith('@guest.com') ||
+        customerEmail.endsWith('@guest.local');
+      if (customerEmail && !isGuestPlaceholder) {
         const { sendCustomerOrderPlacedEmail } = await import('@/lib/mail');
         sendCustomerOrderPlacedEmail({
           email: customerEmail,

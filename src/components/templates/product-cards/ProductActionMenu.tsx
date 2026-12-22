@@ -16,6 +16,8 @@ import {
   CheckCircle2,
   ShoppingBag,
   Users,
+  SlidersHorizontal,
+  Save,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -70,6 +72,62 @@ export function ProductActionMenu({ product, className }: ProductActionMenuProps
   // Modal State for Reseller Sourcing
   const [showSourceModal, setShowSourceModal] = useState(false);
   const [sourcing, setSourcing] = useState(false);
+
+  // Modal State for Admin Inline Quick Update
+  const [quickEditOpen, setQuickEditOpen] = useState(false);
+  const [savingQuick, setSavingQuick] = useState(false);
+  const [quickForm, setQuickForm] = useState({
+    name: product.name || '',
+    price: String(product.price ?? 0),
+    salePrice: product.salePrice ? String(product.salePrice) : '',
+    stock: String(product.stock ?? 0),
+  });
+
+  const openQuickEdit = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setQuickForm({
+      name: product.name || '',
+      price: String(product.price ?? 0),
+      salePrice: product.salePrice ? String(product.salePrice) : '',
+      stock: String(product.stock ?? 0),
+    });
+    setQuickEditOpen(true);
+  };
+
+  const handleQuickUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!quickForm.name.trim()) {
+      toast.error('Product name is required');
+      return;
+    }
+    setSavingQuick(true);
+    try {
+      const target = encodeURIComponent(product.slug || product._id || '');
+      const res = await fetch(`/api/products/${target}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: quickForm.name.trim(),
+          price: Math.max(0, Number(quickForm.price) || 0),
+          salePrice: quickForm.salePrice ? Math.max(0, Number(quickForm.salePrice)) : null,
+          stock: Math.max(0, Number(quickForm.stock) || 0),
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to update product');
+      }
+      toast.success('Product updated directly from storefront!');
+      setQuickEditOpen(false);
+      router.refresh();
+    } catch (err: any) {
+      toast.error(err?.message || 'Error updating product');
+    } finally {
+      setSavingQuick(false);
+    }
+  };
 
   // Compute wholesale cost & initial retail price
   const wholesaleCost = Math.round(
@@ -243,6 +301,13 @@ export function ProductActionMenu({ product, className }: ProductActionMenuProps
                         Official Catalog
                       </p>
                     </div>
+
+                    <DropdownMenuItem
+                      onClick={openQuickEdit}
+                      className="cursor-pointer font-medium"
+                    >
+                      <SlidersHorizontal className="mr-2 h-4 w-4 text-primary" /> Quick Update
+                    </DropdownMenuItem>
 
                     <DropdownMenuItem
                       onClick={(e) => {
@@ -539,6 +604,89 @@ export function ProductActionMenu({ product, className }: ProductActionMenuProps
                   ) : (
                     <>
                       <CheckCircle2 className="mr-2 h-4 w-4" /> Add to Store
+                    </>
+                  )}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      )}
+      {/* Admin Inline Storefront Quick Update Modal */}
+      {isAdmin && !isResellerProduct && (
+        <Dialog open={quickEditOpen} onOpenChange={setQuickEditOpen}>
+          <DialogContent
+            className="sm:max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <DialogHeader>
+              <DialogTitle>Quick Update Product</DialogTitle>
+              <DialogDescription>
+                Update title, price, sale price, or stock directly from the storefront.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleQuickUpdate} className="space-y-4 py-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="fv-quick-name">Product Name</Label>
+                <Input
+                  id="fv-quick-name"
+                  value={quickForm.name}
+                  onChange={(e) => setQuickForm({ ...quickForm, name: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="fv-quick-price">Price (৳)</Label>
+                  <Input
+                    id="fv-quick-price"
+                    type="number"
+                    min={0}
+                    value={quickForm.price}
+                    onChange={(e) => setQuickForm({ ...quickForm, price: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="fv-quick-sale">Sale Price</Label>
+                  <Input
+                    id="fv-quick-sale"
+                    type="number"
+                    min={0}
+                    placeholder="None"
+                    value={quickForm.salePrice}
+                    onChange={(e) => setQuickForm({ ...quickForm, salePrice: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="fv-quick-stock">Stock</Label>
+                  <Input
+                    id="fv-quick-stock"
+                    type="number"
+                    min={0}
+                    value={quickForm.stock}
+                    onChange={(e) => setQuickForm({ ...quickForm, stock: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+              <DialogFooter className="gap-2 sm:gap-0 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setQuickEditOpen(false)}
+                  disabled={savingQuick}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={savingQuick} className="font-bold">
+                  {savingQuick ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="mr-2 h-4 w-4" /> Save Changes
                     </>
                   )}
                 </Button>

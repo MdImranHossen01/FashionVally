@@ -21,9 +21,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    await connectToDatabase();
+
     const { normalizePhoneNumber } = await import('@/lib/utils');
     const normalizedEmail = email.toLowerCase().trim();
     const normalizedPhone = normalizePhoneNumber(phone) || phone;
+
+    const rawRootDomain = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || '')
+      .replace(/^https?:\/\//i, '')
+      .replace(/^www\./i, '')
+      .split('/')[0]
+      .trim();
+    const guestDomain = (
+      process.env.NEXT_PUBLIC_GUEST_EMAIL_DOMAIN ||
+      (rawRootDomain ? `guest.${rawRootDomain}` : 'guest.local')
+    ).trim();
 
     const existingUser = await User.findOne({
       $or: [
@@ -33,6 +45,38 @@ export async function POST(req: NextRequest) {
     });
 
     if (existingUser) {
+      const existingEmailLower = (existingUser.email || '').toLowerCase();
+      const isGuestAccount =
+        !existingEmailLower ||
+        existingEmailLower.endsWith(`@${guestDomain}`) ||
+        existingEmailLower.endsWith('@store.com') ||
+        existingEmailLower.endsWith('@guest.com') ||
+        existingEmailLower.endsWith('@guest.local');
+
+      if (normalizedPhone && existingUser.phone === normalizedPhone && isGuestAccount && existingEmailLower !== normalizedEmail) {
+        const emailConflict = await User.findOne({ email: normalizedEmail, _id: { $ne: existingUser._id } });
+        if (!emailConflict) {
+          existingUser.name = name;
+          existingUser.email = normalizedEmail;
+          existingUser.password = password;
+          if (!existingUser.addresses || existingUser.addresses.length === 0) {
+            existingUser.addresses = [{
+              street: address,
+              division: division,
+              state: district,
+              city: thana,
+              country: 'Bangladesh',
+              isDefault: true
+            }];
+          }
+          await existingUser.save();
+          return NextResponse.json(
+            { message: 'User registered successfully!', userId: existingUser._id },
+            { status: 201 }
+          );
+        }
+      }
+
       return NextResponse.json(
         { message: 'User already exists with this email or mobile number.' },
         { status: 409 }
