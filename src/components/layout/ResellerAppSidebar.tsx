@@ -368,34 +368,34 @@ export function ResellerAppSidebar({ basePath, ...props }: React.ComponentProps<
 
   return (
     <Sidebar collapsible="icon" expandOnHover {...props} className="border-r border-slate-800/80 bg-[#0a152e] text-slate-100">
-      <SidebarHeader className="border-b border-slate-800/80 h-14 px-3.5 flex flex-row items-center justify-between gap-1 bg-[#0a152e] group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-1.5">
+      <SidebarHeader className="border-b border-slate-800/80 h-14 px-2.5 flex flex-row items-center justify-between gap-1 bg-[#0a152e] group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-1.5">
         <a
           href={storeHomeUrl}
-          className="flex items-center justify-center gap-2.5 min-w-0 max-w-full hover:opacity-90 transition-opacity group"
+          className="flex items-center justify-center gap-2 min-w-0 max-w-full hover:opacity-90 transition-opacity group"
           title="Visit Store Home Page"
         >
           {storeLogo ? (
-            <div className="flex items-center justify-center gap-2.5 min-w-0">
-              <div className="relative h-8 w-auto max-w-[110px] group-data-[collapsible=icon]:max-w-8 group-data-[collapsible=icon]:w-8 flex items-center justify-center shrink-0">
+            <div className="flex items-center justify-center gap-2 min-w-0">
+              <div className="relative h-7 w-auto max-w-[100px] group-data-[collapsible=icon]:max-w-7 group-data-[collapsible=icon]:w-7 flex items-center justify-center shrink-0">
                 <Image
                   src={storeLogo}
                   alt="Store Logo"
-                  width={110}
-                  height={32}
-                  className="max-h-8 max-w-[110px] group-data-[collapsible=icon]:max-w-8 w-auto h-auto object-contain"
+                  width={100}
+                  height={28}
+                  className="max-h-7 max-w-[100px] group-data-[collapsible=icon]:max-w-7 w-auto h-auto object-contain"
                   unoptimized
                 />
               </div>
-              <span className="text-sm font-bold tracking-tight text-slate-200 group-hover:text-white transition-colors group-data-[collapsible=icon]:hidden">
+              <span className="text-[13px] font-bold tracking-tight text-slate-200 group-hover:text-white transition-colors truncate max-w-[155px] group-data-[collapsible=icon]:hidden">
                 Home
               </span>
             </div>
           ) : (
-            <div className="flex items-center justify-center gap-2.5 min-w-0">
-              <div className="h-8 w-8 rounded-lg bg-primary/20 text-primary flex items-center justify-center shrink-0 border border-primary/30 group-hover:bg-primary/30 transition-colors">
-                <Home className="h-4 w-4" />
+            <div className="flex items-center justify-center gap-2 min-w-0">
+              <div className="h-7 w-7 rounded-lg bg-primary/20 text-primary flex items-center justify-center shrink-0 border border-primary/30 group-hover:bg-primary/30 transition-colors">
+                <Home className="h-3.5 w-3.5" />
               </div>
-              <span className="text-sm font-bold tracking-tight text-slate-100 group-hover:text-primary transition-colors group-data-[collapsible=icon]:hidden">
+              <span className="text-[13px] font-bold tracking-tight text-slate-100 group-hover:text-primary transition-colors truncate max-w-[155px] group-data-[collapsible=icon]:hidden">
                 Home
               </span>
             </div>

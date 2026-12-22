@@ -90,12 +90,12 @@ export function ResellerSidebar({
     <aside className="w-full md:w-72 bg-card border-r flex flex-col shrink-0 md:sticky md:top-0 md:h-screen z-30">
       {/* Sidebar Header: Store Brand Info */}
       <div className="p-4 border-b space-y-3">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-            <Store className="h-5 w-5" />
+        <div className="flex items-center gap-2.5">
+          <div className="h-8 w-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+            <Store className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-black text-sm leading-tight truncate">{reseller.storeName}</p>
+            <p className="font-black text-[13px] leading-tight truncate">{reseller.storeName}</p>
           </div>
         </div>
         <div className="flex items-center justify-between pt-1">
