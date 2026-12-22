@@ -210,7 +210,7 @@ async function main() {
   const vercelToken = base.get('VERCEL_TOKEN');
   const vercelOrgId = base.get('VERCEL_ORG_ID');
 
-  console.log(`\n📦 Provisioning new Single-Tenant client: ${slug} (${storeName})`);
+  console.log(`\n📦 Provisioning new FashionVally client: ${slug} (${storeName})`);
   console.log(`   Template source: ${tpl.name}`);
 
   // 1. Create/fetch Vercel project via API
@@ -306,7 +306,7 @@ VERCEL_PROJECT_ID=${vercelProjectId}
 
   // 5. Optional: Auto-create GitHub Environment if GITHUB_TOKEN is provided
   const githubToken = process.env.GITHUB_TOKEN || base.get('GITHUB_TOKEN');
-  const githubRepo = process.env.GITHUB_REPO || base.get('GITHUB_REPO') || 'MdImranHossen01/SingleTenantE-Commerce';
+  const githubRepo = process.env.GITHUB_REPO || base.get('GITHUB_REPO') || 'MdImranHossen01/FashionVally';
   if (githubToken) {
     await ensureGitHubEnvironment(slug, githubToken, githubRepo);
   }
@@ -321,7 +321,7 @@ VERCEL_PROJECT_ID=${vercelProjectId}
   console.log(`1. Open GitHub Environments: https://github.com/${githubRepo}/settings/environments`);
   console.log(`2. Create/Open Environment "${slug}" -> Add secret "ENV_FILE" -> Press Ctrl+V -> Save`);
   console.log('3. git add clients.json && git commit -m "add client ' + slug + '" && git push');
-  console.log(`4. Run GitHub Action "Deploy SingleTenant Master to Vercel" with target_client = "${slug}"`);
+  console.log(`4. Run GitHub Action "Deploy Fashionvaly Master to Vercel (Zero Build Cost)" with target_client = "${slug}"`);
   console.log(`🌐 Live URL: https://${slug}.vercel.app`);
   console.log('============================================\n');
 }
