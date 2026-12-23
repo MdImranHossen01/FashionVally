@@ -26,6 +26,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { UnifiedMessagingConfigCard } from '@/components/admin/UnifiedMessagingConfigCard';
+import { GoogleAuthConfigCard } from '@/components/admin/GoogleAuthConfigCard';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -431,6 +432,9 @@ export default function SuperConfigPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Google OAuth Credentials Super Admin Control */}
+      <GoogleAuthConfigCard settings={settings} setSettings={setSettings} />
 
       {/* Unified Inbox & AI Messaging Super Admin Control */}
       <UnifiedMessagingConfigCard settings={settings} setSettings={setSettings} />

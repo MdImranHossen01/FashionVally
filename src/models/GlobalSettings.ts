@@ -108,6 +108,10 @@ export interface IGlobalSettings extends Document {
     geminiApiKey?: string;
     openRouterApiKey?: string;
   };
+  googleAuthConfig?: {
+    clientId?: string;
+    clientSecret?: string;
+  };
   uiTemplates?: {
     layout?: string;
     navbar?: string;
@@ -240,6 +244,10 @@ const GlobalSettingsSchema: Schema<IGlobalSettings> = new Schema(
         pusherCluster: 'ap2',
       },
     },
+    googleAuthConfig: {
+      clientId: { type: String, default: '' },
+      clientSecret: { type: String, default: '' },
+    },
     footerNavigation: [
       {
         label: { type: String },
@@ -283,6 +291,10 @@ const GlobalSettingsSchema: Schema<IGlobalSettings> = new Schema(
           delete ret.messagingConfig.metaPageAccessToken;
           delete ret.messagingConfig.metaWebhookVerifyToken;
           delete ret.messagingConfig.whatsappAccessToken;
+        }
+        // Security: Remove sensitive Google OAuth secret from public JSON
+        if (ret.googleAuthConfig) {
+          delete ret.googleAuthConfig;
         }
         return ret;
       }
