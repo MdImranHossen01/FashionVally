@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import mongoose from 'mongoose';
 import Order from '@/models/Order';
 import '@/models/Product';
 import ResellerOrder from '@/models/ResellerOrder';
@@ -76,7 +75,6 @@ export async function POST(
     
     const resellerId = await getResellerId(session.user.id);
 
-    // Fetch the reseller order and populate the mother products to check uploadedBy
     const resellerOrder = await ResellerOrder.findOne({ _id: orderId, resellerId }).populate({
       path: 'items.productId',
       select: 'uploadedBy weight variants'
@@ -86,7 +84,6 @@ export async function POST(
       return NextResponse.json({ message: 'Order not found or does not belong to you' }, { status: 404 });
     }
 
-    // Verify ownership: all items in the order must have been uploaded by this reseller
     const isOwnerOfAllItems = resellerOrder.items.every(
       (item: any) => item.productId?.uploadedBy?.toString() === resellerId.toString()
     );
@@ -99,7 +96,6 @@ export async function POST(
       return NextResponse.json({ message: 'Mother order not linked to this reseller order' }, { status: 400 });
     }
 
-    // Atomically claim the Mother Order to prevent concurrent booking requests
     const order = await Order.findOneAndUpdate(
       {
         _id: resellerOrder.motherOrderId,
@@ -139,7 +135,7 @@ export async function POST(
       return NextResponse.json({ message: 'Courier already booked or booking in progress for this order' }, { status: 409 });
     }
 
-    const settings = await GlobalSettings.findOne(); // Fetch the singleton settings
+    const settings = await GlobalSettings.findOne();
 
     if (!settings || !settings.courierConfig) {
       await Order.updateOne({ _id: order._id }, { $unset: { 'shippingDetails.courierStatus': '' } });
@@ -149,7 +145,6 @@ export async function POST(
     const { activeProvider, steadfast, pathao, redx } = settings.courierConfig;
     const targetCourier = (body.courier || activeProvider || 'steadfast').toLowerCase();
 
-    // Fetch Reseller profile to check pickup address
     let pickupNote = '';
     const r = await Reseller.findById(resellerId).select('pickupAddress storeName contact courierConfig').lean() as any;
     if (r?.pickupAddress?.address) {
@@ -166,7 +161,6 @@ export async function POST(
 
     const recipientPhone = (addr.phone || resellerOrder.customer?.phone || '').replace(/\D/g, '').slice(-11);
     
-    // Validate required courier fields
     if (!recipientPhone) {
       await Order.updateOne({ _id: order._id }, { $unset: { 'shippingDetails.courierStatus': '' } });
       return NextResponse.json({ message: 'Recipient phone number is required for courier booking' }, { status: 400 });
@@ -188,17 +182,12 @@ export async function POST(
 
     let pStoreId = body.store_id || (r?.courierConfig?.pathao?.storeId ? Number(r.courierConfig.pathao.storeId) : undefined);
 
-    const pClientId = pathao?.clientId;
-    const pClientSecret = pathao?.clientSecret;
+    const pApiToken = pathao?.apiToken;
 
-    // Auto-discover or create Pathao store if missing for this reseller
-    if (targetCourier === 'pathao' && !pStoreId && r?.pickupAddress?.address && r?.pickupAddress?.phone && pClientId && pClientSecret) {
+    if (targetCourier === 'pathao' && !pStoreId && r?.pickupAddress?.address && r?.pickupAddress?.phone && pApiToken) {
       try {
         const autoProvider = new PathaoProvider({
-          clientId: pClientId,
-          clientSecret: pClientSecret,
-          username: pathao?.username,
-          password: pathao?.password,
+          apiToken: pApiToken,
           isSandbox: pathao?.isSandbox,
         });
         const autoStore = await autoProvider.findOrCreateStoreForReseller({
@@ -228,7 +217,6 @@ export async function POST(
     const rApiKey = r?.courierConfig?.redx?.apiKey || redx?.apiKey;
     let redxStoreId = body.pickup_store_id || body.store_id || (r?.courierConfig?.redx?.pickupStoreId ? Number(r.courierConfig.redx.pickupStoreId) : undefined);
 
-    // Auto-discover or create RedX pickup store if missing for this reseller
     if (targetCourier === 'redx' && !redxStoreId && r?.pickupAddress?.address && r?.pickupAddress?.phone && rApiKey) {
       try {
         const autoRedxProvider = new RedXProvider({
@@ -262,12 +250,11 @@ export async function POST(
       recipient_address: addressParts.join(', '),
       cod_amount: resellerOrder.paymentStatus === 'Paid' || order.paymentStatus === 'Paid' ? 0 : (resellerOrder.totalAmount || order.totalAmount || 0),
       note: fullNote.slice(0, 160),
-      // Extra fields for Pathao/RedX
       store_id: targetCourier === 'redx' ? (redxStoreId ? String(redxStoreId) : undefined) : (pStoreId ? String(pStoreId) : undefined),
       pickup_store_id: redxStoreId,
-      city_id: body.city_id || 1,
-      zone_id: body.zone_id || 1,
-      area_id: body.area_id || 1,
+      city_id: body.city_id || undefined,
+      zone_id: body.zone_id || undefined,
+      area_id: body.area_id || undefined,
       item_weight: Number(body.item_weight || body.weight) > 0 ? Number(body.item_weight || body.weight) : computeResellerOrderWeight(resellerOrder.items),
     };
 
@@ -285,16 +272,13 @@ export async function POST(
       provider = new SteadfastProvider(sApiKey, sSecretKey);
       courierName = 'Steadfast';
     } else if (targetCourier === 'pathao') {
-      if (!pClientId || !pClientSecret) {
+      if (!pApiToken) {
         await Order.updateOne({ _id: order._id }, { $unset: { 'shippingDetails.courierStatus': '' } });
-        return NextResponse.json({ message: 'Pathao API credentials are not configured in settings.' }, { status: 400 });
+        return NextResponse.json({ message: 'Pathao API V2.0 Token is not configured in settings.' }, { status: 400 });
       }
       provider = new PathaoProvider({
-        clientId: pClientId,
-        clientSecret: pClientSecret,
+        apiToken: pApiToken,
         storeId: String(pStoreId || ''),
-        username: pathao?.username,
-        password: pathao?.password,
         isSandbox: pathao?.isSandbox,
       });
       courierName = 'Pathao';
@@ -327,7 +311,6 @@ export async function POST(
       order.status = 'Ready for Delivery';
       await order.save();
 
-      // Also update the reseller order to reflect the status and tracking
       resellerOrder.shippingDetails = {
         courierName,
         trackingId: result.tracking_code,
@@ -343,7 +326,6 @@ export async function POST(
         trackingCode: result.tracking_code 
       });
     } else {
-      // Release the claim on failure
       await Order.updateOne(
         { _id: order._id },
         { $unset: { 'shippingDetails.courierStatus': '' } }

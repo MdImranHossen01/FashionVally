@@ -94,9 +94,9 @@ const settingsSchema = z.object({
       secretKey: z.string().nullish().transform(val => val ?? ''),
     }).nullable().optional(),
     pathao: z.object({
-      clientId: z.string().nullish().transform(val => val ?? ''),
-      clientSecret: z.string().nullish().transform(val => val ?? ''),
+      apiToken: z.string().nullish().transform(val => val ?? ''),
       storeId: z.string().nullish().transform(val => val ?? ''),
+      isSandbox: z.boolean().optional(),
     }).nullable().optional(),
     redx: z.object({
       apiKey: z.string().nullish().transform(val => val ?? ''),
@@ -164,7 +164,7 @@ export default function SettingsPage() {
       courierConfig: {
         activeProvider: 'none',
         steadfast: { apiKey: '', secretKey: '' },
-        pathao: { clientId: '', clientSecret: '', storeId: '' },
+        pathao: { apiToken: '', storeId: '', isSandbox: false },
         redx: { apiKey: '' },
       },
       facebookDomainVerification: '',
@@ -257,9 +257,9 @@ export default function SettingsPage() {
                     secretKey: result.data.courierConfig?.steadfast?.secretKey || '',
                   },
                   pathao: {
-                    clientId: result.data.courierConfig?.pathao?.clientId || '',
-                    clientSecret: result.data.courierConfig?.pathao?.clientSecret || '',
+                    apiToken: result.data.courierConfig?.pathao?.apiToken || '',
                     storeId: result.data.courierConfig?.pathao?.storeId || '',
+                    isSandbox: result.data.courierConfig?.pathao?.isSandbox ?? false,
                   },
                   redx: {
                     apiKey: result.data.courierConfig?.redx?.apiKey || '',

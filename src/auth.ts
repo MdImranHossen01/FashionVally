@@ -113,12 +113,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async () => {
         }
         // If user has no password set (e.g. auto-created from order / passwordless), allow direct login!
 
+        const normalizedRole = (user.role as string) === 'warehouse_manager' ? 'store_manager' : user.role;
         return {
           id: user._id.toString(),
           name: user.name,
           email: user.email,
           image: user.image,
-          role: user.role,
+          role: normalizedRole,
           phone: user.phone,
         };
       },
@@ -131,12 +132,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async () => {
       // 1. First, apply base logic from authConfig
       if (user) {
         token.id = user.id;
-        token.role = (user as any).role ?? 'user';
+        const rawRole = (user as any).role ?? 'user';
+        token.role = rawRole === 'warehouse_manager' ? 'store_manager' : rawRole;
         token.image = user.image || token.picture;
         if ((user as any).isImpersonated) {
           token.isImpersonated = true;
           token.impersonatorAdminId = (user as any).impersonatorAdminId;
         }
+      }
+      if (token.role === 'warehouse_manager') {
+        token.role = 'store_manager';
       }
 
       // 2. Add DB-specific logic & refresh role if user was promoted/approved
@@ -156,7 +161,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async () => {
             const dbUser = await User.findById(currentUserId);
             if (dbUser) {
               token.id = dbUser._id.toString();
-              token.role = dbUser.role ?? 'user';
+              const rawDbRole = (dbUser.role as string) ?? 'user';
+              token.role = rawDbRole === 'warehouse_manager' ? 'store_manager' : rawDbRole;
               if (dbUser.phone) token.phone = dbUser.phone;
               if (dbUser.image) token.image = dbUser.image || user?.image || token.picture;
 
@@ -209,7 +215,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async () => {
           );
           if (savedUser) {
             user.id = savedUser._id.toString();
-            (user as any).role = isSuperAdmin ? 'super_admin' : savedUser.role;
+            const rawSavedRole = (savedUser.role as string) === 'warehouse_manager' ? 'store_manager' : savedUser.role;
+            (user as any).role = isSuperAdmin ? 'super_admin' : rawSavedRole;
           }
           return true;
         } catch (error) {
