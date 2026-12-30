@@ -59,6 +59,7 @@ When provisioning or seeding any new client from `.env.<client>` (generated via 
   - **3 Hero Banners (`21:9`, `1920 × 823 px`, `.webp`):** Generate 3 niche-specific **100% full-bleed continuous edge-to-edge editorial photography** banners (no split-screen, no solid color side blocks) with crisp in-image **Headline, Subtitle, and CTA button** (e.g., `SHOP NOW` / `EXPLORE NOW`) since `HeroV1` renders clickable images with no HTML text overlay. Upload to R2 (`<client-slug>/hero-banner-1.webp`..`3.webp`) and seed in `banners` with `link: '/shop'` and `primaryBtnLink: '/shop'`.
   - **5 Category Images (`1:1`, `512 × 512 px`, `.webp`):** Generate 5 clean, centered product images with **NO text and NO CTA**, convert to `.webp`, upload to R2 (`<client-slug>/category-<cat-slug>.webp`), and seed in `categories`.
   - **Demo Products vs. Client Product Photos:** For the 30 demo seed products, keep using **git-tracked** relative paths from `public/assets/images/...` (verified via `git ls-files public/assets/images`) without uploading them to R2. Whenever the client provides real product photos, convert them to `.webp`, upload to R2 (`<client-slug>/<product-slug>.webp`), and seed them.
+  - **Image Generator Quota Fallback Rule (`prompts.md`):** If the built-in image generator hits its quota/capacity limit (`RESOURCE_EXHAUSTED` / HTTP 429 / 503) for any brand asset (Logo, Hero Banners, or Category Images), immediately write ready-to-paste AI image prompts for every missing asset into **`prompts.md`** (`D:\project\FashionVally\prompts.md`) so the user can generate and send the images, then convert them to `.webp`, upload to R2, and seed them into MongoDB.
 - **No Pre-Set Password for Seeded Client Admins:** When seeding a client `admin` user in MongoDB, **NEVER set a default `password` field** unless explicitly requested — leave `password` unset so the admin can log in directly and set their own password.
 - **Custom Domain & Dedicated R2 Onboarding Rule (When Client Gives Domain Access):**
   Whenever a client provides custom domain access (`<domain>`, e.g. `bddropship.com`), automatically perform all of the following steps in order:
@@ -106,6 +107,16 @@ When provisioning or seeding any new client from `.env.<client>` (generated via 
 - **Client Slug & Vercel Project Naming Rule (`-jiapixel` Suffix):**
   Every new client slug (and its Vercel project name/URL) MUST end with `-jiapixel`. For example, for `"Taqwa Online Shop"`, the slug MUST be `taqwa-online-shop-jiapixel` and the command MUST be:
   `npm run new-client -- taqwa-online-shop-jiapixel "Taqwa Online Shop"` (producing `https://taqwa-online-shop-jiapixel.vercel.app`).
+- **MongoDB Atlas 10-Database Capacity Check & Auto Project Rotation Rule (Before `npm run new-client`):**
+  Before provisioning ANY new client in `FashionVally` or `SingleTenant-Master`:
+  1. **Check Current Active Atlas Cluster Database Count:** Inspect `MONGODB_URI` in `D:\project\FashionVally\.env.provisioner` and `D:\project\SingleTenant-Master\.env.provisioner` and count the existing user databases on that cluster (excluding `admin`, `local`, `config`).
+  2. **If `< 10` User Databases Exist:** Proceed to create the new client database on the current cluster as usual.
+  3. **If `>= 10` User Databases Already Exist (Rotate to a New Atlas Project):**
+     - Create a **new MongoDB Atlas Project** (e.g., `project 4`, `project 5`, etc.) under `Md. Imran's Org - 2026-07-17`.
+     - Create a new **Free (M0) Cluster** in **Mumbai, India (`AWS / ap-south-1`)**.
+     - Add **`0.0.0.0/0`** to the project's **Network Access → IP Access List**.
+     - Create a **Database User** with strong password and read/write permissions (`atlasAdmin` / `readWriteAnyDatabase`).
+     - Update `MONGODB_URI` in **BOTH** `D:\project\FashionVally\.env.provisioner` and `D:\project\SingleTenant-Master\.env.provisioner` with the new cluster's connection string before running `npm run new-client`.
 - **Automated GitHub Environment, `ENV_FILE`, Cloudflare R2 & Vercel Deployment Rule (`npm run new-client`):**
   Whenever a new client project is created via `npm run new-client -- <slug>-jiapixel "<Store Name>"` (e.g., `npm run new-client -- taqwa-online-shop-jiapixel "Taqwa Online Shop"`), the agent MUST automatically complete the full end-to-end provisioning and deployment pipeline using the connected `gh` CLI (GitHub plugin) and Cloudflare MCP / API (`MdImranHossen01/FashionVally`):
   1. **Keep Default Shared R2 Bucket Initially (Before Domain Access):**
@@ -121,10 +132,12 @@ When provisioning or seeding any new client from `.env.<client>` (generated via 
      - Trigger the Vercel deployment directly from GitHub Actions:
        `gh workflow run vercel-deploy.yml --repo MdImranHossen01/FashionVally -f target_client=<slug>`
      - Monitor the workflow run (`gh run list` / `gh run view`) until it completes successfully and confirm the live deployment.
-  5. **When Custom Domain Access Arrives (Dedicated R2 Bucket + Env Update + Re-deploy):**
+  5. **When Custom Domain Access Arrives (Hobby → Pro Transfer + Dedicated R2 + Env Update + Re-deploy):**
+     - **Vercel Hobby → Pro Plan Transfer Check:** Check which Vercel team currently hosts the project. If the project is on the **Hobby** team (`jiapixel's projects` / `team_sLxW7zArPbwLxMFnWSiuu2iv`), **transfer it to the Pro team** (`JiaPixelPro` / `team_t5fkwEGvJgSktvSxrVOFUyki`), update **`VERCEL_ORG_ID=team_t5fkwEGvJgSktvSxrVOFUyki`** AND **`VERCEL_TEAM_ID=team_t5fkwEGvJgSktvSxrVOFUyki`** (if present) in `.env.<slug>` and `clients.json`, and sync/update the **Vercel Project Environment Variables** on the Pro team.
      - **Only after receiving custom domain access (`<domain>`):** create the dedicated Cloudflare R2 bucket `<slug>-media` via Cloudflare MCP / API, attach & enable custom domain `cdn.<domain>`, and apply the standard CORS policy (`GET`, `HEAD`, `PUT`, `POST`, `DELETE`, `AllowedOrigins: ["*"]`, `AllowedHeaders: ["*"]`, `MaxAgeSeconds: 3600`).
-     - Update `.env.<slug>` with the custom domain URLs, `R2_BUCKET_NAME="<slug>-media"`, `NEXT_PUBLIC_R2_PUBLIC_URL="https://cdn.<domain>"`, and `CLOUDFLARE_ZONE_ID`.
-     - Immediately re-upload the updated `.env.<slug>` to GitHub Environment `<slug>` via `gh secret set ENV_FILE --env <slug> --repo MdImranHossen01/FashionVally < .env.<slug>`, update `GlobalSettings.superAdminNote` in MongoDB, and re-trigger `gh workflow run vercel-deploy.yml --repo MdImranHossen01/FashionVally -f target_client=<slug>`.
+     - Update `.env.<slug>` with the custom domain URLs, `R2_BUCKET_NAME="<slug>-media"`, `NEXT_PUBLIC_R2_PUBLIC_URL="https://cdn.<domain>"`, `CLOUDFLARE_ZONE_ID`, and Pro team `VERCEL_ORG_ID`.
+     - Immediately re-upload the updated `.env.<slug>` to GitHub Environment `<slug>` via `gh secret set ENV_FILE --env <slug> --repo MdImranHossen01/FashionVally < .env.<slug>`, update Vercel Project Environment Variables, update `GlobalSettings.superAdminNote` in MongoDB, and re-trigger `gh workflow run vercel-deploy.yml --repo MdImranHossen01/FashionVally -f target_client=<slug>`.
+     - **System Design Subscription & Cloud Usage Setup (`/admin/system-design` in MongoDB `GlobalSettings`):** Set `saasSubscription.expiryDate` to **+6 months from the current date** (`saasSubscription.status: 'Active'`) and turn **ON** the "Show Cloud Usage to Admin" toggle (`vercelUsageConfig.showToAdmin: true`).
 - **Automated Vercel + Cloudflare Domain & Subdomain Setup Rule:**
   Whenever adding a custom domain or subdomain to a Vercel project and configuring its DNS on Cloudflare (using the connected Vercel MCP and Cloudflare MCP):
   1. **Add Domain/Subdomain to Vercel:** Call `add_project_domain` on the target Vercel project and inspect the returned DNS requirements (`A` / `CNAME`) and any `verification` records (such as `TXT` `_vercel` / `vc-domain-verify=...`).
