@@ -121,6 +121,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async () => {
           image: user.image,
           role: normalizedRole,
           phone: user.phone,
+          adminPermissions: Array.isArray(user.adminPermissions) ? user.adminPermissions : undefined,
         };
       },
     }),
@@ -135,6 +136,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async () => {
         const rawRole = (user as any).role ?? 'user';
         token.role = rawRole === 'warehouse_manager' ? 'store_manager' : rawRole;
         token.image = user.image || token.picture;
+        if (Array.isArray((user as any).adminPermissions)) {
+          token.adminPermissions = (user as any).adminPermissions;
+        }
         if ((user as any).isImpersonated) {
           token.isImpersonated = true;
           token.impersonatorAdminId = (user as any).impersonatorAdminId;
@@ -144,11 +148,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async () => {
         token.role = 'store_manager';
       }
 
-      // 2. Add DB-specific logic & refresh role if user was promoted/approved
+      // 2. Add DB-specific logic & refresh role/permissions if user was promoted or permissions changed
       const currentUserId = user?.id || (token?.id as string | undefined);
+      const isStaffToken = token?.role === 'manager' || token?.role === 'moderator';
+      const staffNeedsSync =
+        isStaffToken &&
+        (!token.permissionsSyncedAt || Date.now() - Number(token.permissionsSyncedAt) > 60_000);
       const shouldSyncWithDb =
         !!user ||
         token?.role === 'user' ||
+        staffNeedsSync ||
         (token?.role === 'reseller' && !token?.resellerId) ||
         trigger === 'update';
 
@@ -158,11 +167,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async () => {
           const mongoose = (await import('mongoose')).default;
           
           if (mongoose.Types.ObjectId.isValid(currentUserId)) {
-            const dbUser = await User.findById(currentUserId);
+            const dbUser = await User.findById(currentUserId).select('role phone image adminPermissions').lean();
             if (dbUser) {
               token.id = dbUser._id.toString();
               const rawDbRole = (dbUser.role as string) ?? 'user';
               token.role = rawDbRole === 'warehouse_manager' ? 'store_manager' : rawDbRole;
+              if (token.role === 'manager' || token.role === 'moderator') {
+                token.adminPermissions = Array.isArray(dbUser.adminPermissions)
+                  ? dbUser.adminPermissions
+                  : undefined;
+                token.permissionsSyncedAt = Date.now();
+              } else {
+                delete token.adminPermissions;
+                delete token.permissionsSyncedAt;
+              }
               if (dbUser.phone) token.phone = dbUser.phone;
               if (dbUser.image) token.image = dbUser.image || user?.image || token.picture;
 
