@@ -55,6 +55,8 @@ function isMatchingItem(
   return itemColor === targetColor && itemSize === targetSize;
 }
 
+export const isMatchingCartItem = isMatchingItem;
+
 const cartSlice = createSlice({
   name: 'cart',
   initialState,

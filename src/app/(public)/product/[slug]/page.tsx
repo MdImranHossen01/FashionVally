@@ -6,6 +6,7 @@ import { Metadata } from 'next';
 import { generateProductSchema, generateBreadcrumbSchema, resolveRequestHost, getProductMeta } from '@/lib/seo';
 import { ProductDetailsSelector } from '@/components/templates/ServerRegistry';
 import { ProductCard } from '@/components/storefront/ProductCard';
+import { AsmiProductCarousel } from '@/components/storefront/AsmiProductCarousel';
 import { ProductFloatingCTA } from '@/components/storefront/ProductFloatingCTA';
 import { ViewTracker } from '@/components/common/ViewTracker';
 import { getCachedProductBySlug, getCachedProducts, getCachedSettings } from '@/lib/data-fetching';
@@ -160,7 +161,7 @@ export default async function ProductDetailsPage({ params }: { params: Promise<{
     )
       .populate('categories')
       .sort({ createdAt: -1 })
-      .limit(4)
+      .limit(10)
       .lean();
     related = JSON.parse(JSON.stringify(relatedProducts));
   } catch (error) {
@@ -168,34 +169,52 @@ export default async function ProductDetailsPage({ params }: { params: Promise<{
     related = [];
   }
 
+  const isAsmiDetail = (settings?.uiTemplates?.productDetail || 'v1') === 'asmi';
+
   return (
-    <div className="container mx-auto px-4 pt-2 pb-10">
+    <div className={isAsmiDetail ? 'w-full pt-1 pb-10' : 'container mx-auto px-4 pt-2 pb-10'}>
 
       <div className="w-full">
         {/* Track View */}
         <ViewTracker id={product._id.toString()} type="product" />
         {/* Dynamic Product Detail Template Selector */}
         <ProductDetailsSelector style={settings?.uiTemplates?.productDetail || 'v1'} product={product} />
-        <ProductFloatingCTA product={product} />
+        {!isAsmiDetail && <ProductFloatingCTA product={product} />}
       </div>
 
       {Array.isArray(related) && related.length > 0 && (
-        <section className="mt-20">
-          <div className="flex items-end justify-between mb-8 gap-4">
-            <div>
-              <h2 className="text-2xl md:text-3xl font-black tracking-tight">You May Also Like</h2>
-              <p className="hidden sm:block text-muted-foreground mt-1">Similar picks based on this product&apos;s category and tags.</p>
+        isAsmiDetail ? (
+          <section className="mt-8 px-2.5 sm:px-5">
+            <div className="text-center mb-5">
+              <h2 className="text-[20px] sm:text-[22px] font-bold text-foreground">
+                Related Products
+              </h2>
+              <span className="block w-14 h-[3px] rounded-full bg-primary mx-auto mt-1.5" />
             </div>
-            <Button variant="outline" render={<Link href="/shop" />} nativeButton={false}>
-              Explore More
-            </Button>
-          </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-4 md:gap-6 -mx-3.5 sm:mx-0">
-            {related.map((item: any) => (
-              <ProductCard key={item._id} product={item} style={settings?.uiTemplates?.productCard || 'v1'} />
-            ))}
-          </div>
-        </section>
+            <AsmiProductCarousel
+              products={related}
+              cardStyle={settings?.uiTemplates?.productCard || 'asmi'}
+              autoplayDelay={4000}
+            />
+          </section>
+        ) : (
+          <section className="mt-20">
+            <div className="flex items-end justify-between mb-8 gap-4">
+              <div>
+                <h2 className="text-2xl md:text-3xl font-black tracking-tight">You May Also Like</h2>
+                <p className="hidden sm:block text-muted-foreground mt-1">Similar picks based on this product&apos;s category and tags.</p>
+              </div>
+              <Button variant="outline" render={<Link href="/shop" />} nativeButton={false}>
+                Explore More
+              </Button>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-4 md:gap-6 -mx-3.5 sm:mx-0">
+              {related.slice(0, 4).map((item: any) => (
+                <ProductCard key={item._id} product={item} style={settings?.uiTemplates?.productCard || 'v1'} />
+              ))}
+            </div>
+          </section>
+        )
       )}
     </div>
   );

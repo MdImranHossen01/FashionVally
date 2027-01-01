@@ -4,6 +4,7 @@ import NavbarV3 from './navbars/NavbarV3';
 import NavbarV4 from './navbars/NavbarV4';
 import NavbarV5 from './navbars/NavbarV5';
 import NavbarV6 from './navbars/NavbarV6';
+import NavbarAsmi from './navbars/NavbarAsmi';
 
 export const NavbarSelector = ({ style, initialCategories = [], initialBrands = [] }: { style: string; initialCategories?: any[]; initialBrands?: any[] }) => {
   switch (style) {
@@ -13,6 +14,7 @@ export const NavbarSelector = ({ style, initialCategories = [], initialBrands = 
     case 'v4': return <NavbarV4 />;
     case 'v5': return <NavbarV5 />;
     case 'v6': return <NavbarV6 />;
+    case 'asmi': return <NavbarAsmi initialCategories={initialCategories} />;
     default: return <NavbarV1 initialCategories={initialCategories} initialBrands={initialBrands} />;
   }
 };
@@ -25,6 +27,7 @@ import HeroV4 from './heros/HeroV4';
 import HeroV5 from './heros/HeroV5';
 import HeroV6 from './heros/HeroV6';
 import HeroV7 from './heros/HeroV7';
+import HeroAsmi from './heros/HeroAsmi';
 
 export const HeroSelector = ({ style, banners, layout }: { style: string, banners: any[], layout?: string }) => {
   switch (style) {
@@ -35,6 +38,7 @@ export const HeroSelector = ({ style, banners, layout }: { style: string, banner
     case 'v5': return <HeroV5 banners={banners} />;
     case 'v6': return <HeroV6 banners={banners} />;
     case 'v7': return <HeroV7 banners={banners} />;
+    case 'asmi': return <HeroAsmi banners={banners} />;
     default: return <HeroV1 banners={banners} layout={layout} />;
   }
 };
@@ -48,6 +52,7 @@ import ProductCardV5 from './product-cards/ProductCardV5';
 import ProductCardV6 from './product-cards/ProductCardV6';
 import ProductCardV7 from './product-cards/ProductCardV7';
 import ProductCardV8 from './product-cards/ProductCardV8';
+import ProductCardAsmi from './product-cards/ProductCardAsmi';
 
 export const ProductCardSelector = ({ style, product, isFlashSale, priority, layout }: { style: string, product: any, isFlashSale?: boolean, priority?: boolean, layout?: string }) => {
   switch (style) {
@@ -60,6 +65,7 @@ export const ProductCardSelector = ({ style, product, isFlashSale, priority, lay
     case 'v7':
     case 'aarong': return <ProductCardV7 product={product} isFlashSale={isFlashSale} priority={priority} layout={layout} />;
     case 'v8': return <ProductCardV8 product={product} isFlashSale={isFlashSale} priority={priority} layout={layout} />;
+    case 'asmi': return <ProductCardAsmi product={product} isFlashSale={isFlashSale} priority={priority} layout={layout} />;
     default: return <ProductCardV1 product={product} isFlashSale={isFlashSale} />;
   }
 };
@@ -71,6 +77,7 @@ import CategoryV3 from './categories/CategoryV3';
 import CategoryV4 from './categories/CategoryV4';
 import CategoryV5 from './categories/CategoryV5';
 import CategoryV6 from './categories/CategoryV6';
+import CategoryAsmi from './categories/CategoryAsmi';
 
 export const CategorySelector = ({ style, categories }: { style: string, categories: any[] }) => {
   // Only show main categories (where parentCategory is null, undefined or empty)
@@ -84,6 +91,7 @@ export const CategorySelector = ({ style, categories }: { style: string, categor
     case 'v5': return <CategoryV5 categories={mainCategories} />;
     case 'v6':
     case 'aarong': return <CategoryV6 categories={mainCategories} />;
+    case 'asmi': return <CategoryAsmi categories={mainCategories} />;
     default: return <CategoryV1 categories={mainCategories} />;
   }
 };
