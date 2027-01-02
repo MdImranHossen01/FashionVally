@@ -412,6 +412,10 @@ export async function generateAiAutoReply(
   recentHistory: { sender: string; text: string }[] = []
 ): Promise<string | null> {
   try {
+    const { checkAiCreditLimit, recordAiUsage } = await import('@/lib/ai-usage-tracker');
+    const creditStatus = await checkAiCreditLimit();
+    if (!creditStatus.allowed) return null;
+
     const geminiKey =
       safeDecrypt(settings?.aiConfig?.geminiApiKey)?.trim() ||
       process.env.GEMINI_API_KEY ||
@@ -503,12 +507,21 @@ Assistant:`;
               model,
               messages: [{ role: 'user', content: prompt }],
               max_tokens: 600,
+              usage: { include: true },
             }),
           });
           if (res.ok) {
             const data = await res.json();
             const txt = data?.choices?.[0]?.message?.content?.trim();
-            if (txt) return txt;
+            if (txt) {
+              await recordAiUsage({
+                promptTokens: data.usage?.prompt_tokens,
+                completionTokens: data.usage?.completion_tokens,
+                totalTokens: data.usage?.total_tokens,
+                costUsd: typeof data.usage?.cost === 'number' ? data.usage.cost : undefined,
+              });
+              return txt;
+            }
           }
         } catch {}
       }
